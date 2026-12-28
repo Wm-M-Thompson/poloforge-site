@@ -1,22 +1,35 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import ProductCard from '../../../components/ProductCard';
-import { getCategoryBySlug, getItemsByCategorySlug, CATEGORY_ORDER } from '../../../lib/data';
+import ShopResults from '../../../components/ShopResults';
+import { getCategoryBySlug, getItemsByCategorySlug } from '../../../lib/data';
+import { readQuery, type SearchParams } from '../../../lib/shop-query';
 
-export function generateStaticParams() {
-  return CATEGORY_ORDER.map((c) => ({ category: c.slug }));
+type Props = {
+  params: Promise<{ category: string }>;
+  searchParams: Promise<SearchParams>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { category: slug } = await params;
+  const category = getCategoryBySlug(slug);
+  if (!category) return {};
+  const items = getItemsByCategorySlug(slug);
+  const title = `${category.label} | PoloForge`;
+  const description = `Browse ${items.length.toLocaleString()} items in ${category.label} at PoloForge.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, images: items[0] ? [items[0].FullImageUrl || items[0].ThumbnailUrl] : [] },
+  };
 }
 
-export default async function CategoryPage({
-  params,
-}: {
-  params: Promise<{ category: string }>;
-}) {
+export default async function CategoryPage({ params, searchParams }: Props) {
   const { category: categorySlug } = await params;
-
   const category = getCategoryBySlug(categorySlug);
   if (!category) notFound();
 
+  const query = { ...readQuery(await searchParams), q: '' };
   const items = getItemsByCategorySlug(categorySlug);
 
   return (
@@ -26,13 +39,8 @@ export default async function CategoryPage({
           &larr; All departments
         </Link>
         <h1 className="mt-2 text-3xl font-bold text-white">{category.label}</h1>
-        <p className="mt-1 text-gray-400">{items.length} items</p>
-
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-          {items.map((item) => (
-            <ProductCard key={item.ListingId} item={item} />
-          ))}
-        </div>
+        <p className="mt-1 text-gray-400">{items.length.toLocaleString()} items</p>
+        <ShopResults items={items} path={`/shop/${categorySlug}`} query={query} />
       </div>
     </main>
   );

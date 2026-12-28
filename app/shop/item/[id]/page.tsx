@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import ItemGallery from '../../../../components/ItemGallery';
@@ -17,6 +18,20 @@ function splitCondition(text: string | null | undefined): { label: string; note:
 }
 // These keys are shown in their own boxes, so they are left out of the Item specifics table.
 const OWN_BOX = new Set(['Shipping', 'Delivery', 'Returns', 'Payments', 'Condition']);
+
+// The browser tab title, and the title and photo shown when a link is shared.
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const item = getItemById(id);
+  if (!item) return {};
+  const title = `${item.Title} | PoloForge`;
+  const description = `${item.Title}. ${item.PriceText} at PoloForge.`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, images: [item.FullImageUrl || item.ThumbnailUrl] },
+  };
+}
 
 export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
