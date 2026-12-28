@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '../../../lib/db';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL = /^(?!.*\.\.)[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const source = typeof body?.source === 'string' ? body.source.trim().slice(0, 50) : '';
 
   if (!EMAIL.test(email) || email.length > 254) {
-    return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please check your email address for typos.' }, { status: 400 });
   }
 
   try {

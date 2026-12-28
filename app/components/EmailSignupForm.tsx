@@ -2,7 +2,8 @@
 
 import { useState, FormEvent } from 'react';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Two dots in a row (wm..name@example.com) are never valid.
+const EMAIL_REGEX = /^(?!.*\.\.)[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function EmailSignupForm({
   source,
@@ -24,7 +25,7 @@ export default function EmailSignupForm({
     setError('');
 
     if (!EMAIL_REGEX.test(email.trim())) {
-      setError('Please enter a valid email address.');
+      setError('Please check your email address for typos.');
       return;
     }
 
@@ -54,32 +55,34 @@ export default function EmailSignupForm({
 
   if (status === 'success') {
     return (
-      <p className="text-center text-green-700 font-medium max-w-md mx-auto">
+      <p role="status" className="rounded-lg border border-green-500 bg-green-950 px-4 py-4 text-center text-lg font-semibold text-green-200">
         Thanks — you&apos;re on the list. We&apos;ll be in touch.
       </p>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md mx-auto">
-      <div className="flex flex-col sm:flex-row gap-3">
+    <form onSubmit={handleSubmit} noValidate>
+      <div className="flex flex-col gap-4">
         <input
           type="email"
+          aria-label="Email address"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full rounded-lg border-2 border-gray-300 bg-white px-5 py-4 text-lg text-gray-900 placeholder:text-gray-500 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
           required
         />
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-6 py-2 rounded whitespace-nowrap"
+          className="w-full rounded-lg bg-blue-600 px-6 py-4 text-lg font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
           {status === 'submitting' ? 'Submitting…' : buttonLabel}
         </button>
       </div>
-      {error && <p className="text-red-600 text-sm mt-2 text-center">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-center text-base text-red-300">{error}</p>}
     </form>
   );
 }

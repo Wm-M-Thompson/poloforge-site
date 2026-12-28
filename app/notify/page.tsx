@@ -15,7 +15,7 @@ export default function NotifyPage() {
     >
       <div
         style={{
-          maxWidth: "440px",
+          maxWidth: "560px",
           width: "100%",
           background: "#1e293b",
           border: "1px solid #334155",
@@ -34,7 +34,7 @@ export default function NotifyPage() {
         >
           Get Notified at Launch
         </h1>
-        <p style={{ color: "#94a3b8", marginBottom: "28px", fontSize: "15px" }}>
+        <p style={{ color: "#cbd5e1", marginBottom: "28px", fontSize: "17px" }}>
           Enter your email and we&apos;ll let you know the moment PoloForge
           opens.
         </p>
@@ -46,8 +46,8 @@ export default function NotifyPage() {
           style={{
             display: "inline-block",
             marginTop: "24px",
-            color: "#64748b",
-            fontSize: "13px",
+            color: "#cbd5e1",
+            fontSize: "15px",
             textDecoration: "underline",
           }}
         >
