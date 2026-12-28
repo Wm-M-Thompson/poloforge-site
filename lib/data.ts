@@ -41,11 +41,8 @@ export const CATEGORY_ORDER = [
   { id: '64482', slug: 'sports-mem', label: 'Sports Mem, Cards & Fan Shop' },
   { id: '1', slug: 'collectibles', label: 'Collectibles' },
   { id: '45100', slug: 'entertainment', label: 'Entertainment Memorabilia' },
-  { id: '11700', slug: 'home-garden', label: 'Home & Garden' },
-  { id: '12576', slug: 'business-industrial', label: 'Business & Industrial' },
-  { id: '220', slug: 'toys-hobbies', label: 'Toys & Hobbies' },
+  { id: '11700', slug: 'mugs', label: 'Mugs' },
 ];
-
 export function getAllItems(): Item[] {
   return items;
 }
