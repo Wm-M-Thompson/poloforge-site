@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
+import { useLanguage } from '../../components/Language';
+import { errorText } from '../../lib/i18n/settings';
 
 // Two dots in a row (wm..name@example.com) are never valid.
 const EMAIL_REGEX = /^(?!.*\.\.)[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function EmailSignupForm({
   source,
-  buttonLabel = 'Sign Up',
+  buttonLabel,
   placeholder = 'you@example.com',
 }: {
   // Identifies which page/feature this signup came from (e.g. "donate_referral").
@@ -16,6 +18,7 @@ export default function EmailSignupForm({
   buttonLabel?: string;
   placeholder?: string;
 }) {
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
@@ -25,7 +28,7 @@ export default function EmailSignupForm({
     setError('');
 
     if (!EMAIL_REGEX.test(email.trim())) {
-      setError('Please check your email address for typos.');
+      setError(t.errorEmail);
       return;
     }
 
@@ -40,7 +43,7 @@ export default function EmailSignupForm({
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        setError(data.error || 'Something went wrong. Please try again.');
+        setError(errorText(data.error, t));
         setStatus('idle');
         return;
       }
@@ -48,15 +51,15 @@ export default function EmailSignupForm({
       setStatus('success');
       setEmail('');
     } catch {
-      setError('Network error. Please try again.');
+      setError(t.errorNetwork);
       setStatus('idle');
     }
   }
 
   if (status === 'success') {
     return (
-      <p role="status" className="rounded-lg border border-green-500 bg-green-950 px-4 py-4 text-center text-lg font-semibold text-green-200">
-        Thanks — you&apos;re on the list. We&apos;ll be in touch.
+      <p role="status" className="rounded-lg border border-green-600 bg-good-panel px-4 py-4 text-center text-lg font-semibold text-good">
+        {t.signedUp}
       </p>
     );
   }
@@ -66,7 +69,7 @@ export default function EmailSignupForm({
       <div className="flex flex-col gap-4">
         <input
           type="email"
-          aria-label="Email address"
+          aria-label={t.yourEmail}
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -79,10 +82,10 @@ export default function EmailSignupForm({
           disabled={status === 'submitting'}
           className="w-full rounded-lg bg-blue-600 px-6 py-4 text-lg font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          {status === 'submitting' ? 'Submitting…' : buttonLabel}
+          {status === 'submitting' ? t.sending : (buttonLabel ?? t.notifyMe)}
         </button>
       </div>
-      {error && <p role="alert" className="mt-3 text-center text-base text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-center text-base text-alert">{error}</p>}
     </form>
   );
 }

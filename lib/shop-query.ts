@@ -2,23 +2,27 @@
 // Everything is read from the page address, for example
 //   /shop/men?sort=price-low&price=20-25&page=2
 import type { Item } from './data';
+import type { Dict } from './i18n/en';
+import { fill } from './i18n/settings';
 
 export const PAGE_SIZE = 48;
 
 export const SORTS = [
-  { value: '', label: 'Featured' },
-  { value: 'price-low', label: 'Price: low to high' },
-  { value: 'price-high', label: 'Price: high to low' },
-];
+  { value: '', label: 'featured' },
+  { value: 'price-low', label: 'lowFirst' },
+  { value: 'price-high', label: 'highFirst' },
+] as const;
 
 // min is included, max is not, so no price can fall between two ranges.
+const between = (from: string, to: string) => (t: Dict) => `\u2066${from} ${t.to} ${to}\u2069`;
+
 export const PRICE_RANGES = [
-  { value: '', label: 'Any price', min: 0, max: Infinity },
-  { value: 'under-20', label: 'Under $20', min: 0, max: 20 },
-  { value: '20-25', label: '$20 to $25', min: 20, max: 25 },
-  { value: '25-30', label: '$25 to $30', min: 25, max: 30 },
-  { value: '30-40', label: '$30 to $40', min: 30, max: 40 },
-  { value: '40-up', label: '$40 and up', min: 40, max: Infinity },
+  { value: '', label: (t: Dict) => t.anyPrice, min: 0, max: Infinity },
+  { value: 'under-20', label: (t: Dict) => fill(t.under, { n: '$20' }), min: 0, max: 20 },
+  { value: '20-25', label: between('$20', '$25'), min: 20, max: 25 },
+  { value: '25-30', label: between('$25', '$30'), min: 25, max: 30 },
+  { value: '30-40', label: between('$30', '$40'), min: 30, max: 40 },
+  { value: '40-up', label: (t: Dict) => fill(t.andUp, { n: '$40' }), min: 40, max: Infinity },
 ];
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -98,4 +102,14 @@ export function shopUrl(path: string, query: ShopQuery, change: Partial<ShopQuer
   if (next.page > 1) params.set('page', String(next.page));
   const text = params.toString();
   return text ? `${path}?${text}` : path;
+}
+
+// "$29.99 to $36.99" -> 36.99
+export function highPrice(priceText: string): number {
+  const all = priceText.replace(/,/g, '').match(/\d+(\.\d+)?/g);
+  return all ? Number(all[all.length - 1]) : 0;
+}
+
+export function money(value: number): string {
+  return value.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }

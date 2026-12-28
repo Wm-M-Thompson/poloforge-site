@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const source = typeof body?.source === 'string' ? body.source.trim().slice(0, 50) : '';
 
   if (!EMAIL.test(email) || email.length > 254) {
-    return NextResponse.json({ error: 'Please check your email address for typos.' }, { status: 400 });
+    return NextResponse.json({ error: 'email' }, { status: 400 });
   }
 
   try {
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Email signup was not saved:', error);
     return NextResponse.json(
-      { error: 'Sorry, we could not save your email. Please try again later.' },
+      { error: 'server' },
       { status: 500 },
     );
   }

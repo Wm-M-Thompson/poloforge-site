@@ -1,23 +1,29 @@
 import Link from 'next/link';
+import { getDict } from '../lib/i18n/server';
+import CartLink from './CartLink';
+import SiteControls from './SiteControls';
 
-// Shown under the demo banner on every /shop page.
-export default function ShopHeader() {
+// Shown under the banner on every shop and information page.
+export default async function ShopHeader() {
+  const t = await getDict();
   return (
-    <header className="bg-gray-950 border-b border-gray-800 px-6 py-3">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <Link href="/shop" className="text-lg font-bold text-white">PoloForge</Link>
-        <form action="/shop/search" role="search" className="flex w-full sm:w-auto gap-2">
+    <header className="bg-bar border-b border-line px-4 sm:px-6 py-3">
+      <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-3 gap-y-3">
+        <Link href="/shop" className="me-auto text-lg font-bold text-strong">PoloForge</Link>
+        <form action="/shop/search" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto">
           <input
             type="search"
             name="q"
             required
             maxLength={100}
-            aria-label="Search the shop"
-            placeholder="Search, for example: toyota polo"
-            className="min-w-0 flex-1 sm:w-72 rounded-full border border-gray-700 bg-gray-800 px-4 py-2 text-sm text-white placeholder:text-gray-500"
+            aria-label={t.searchShop}
+            placeholder={t.searchHint}
+            className="min-w-0 flex-1 md:w-64 lg:w-72 rounded-full border border-edge bg-panel px-4 py-2 text-sm text-strong placeholder:text-soft"
           />
-          <button type="submit" className="rounded-full bg-[#7a1518] px-5 py-2 text-sm font-semibold text-white hover:bg-[#951b1f]">Search</button>
+          <button type="submit" className="rounded-full bg-[#7a1518] px-5 py-2 text-sm font-semibold text-white hover:bg-[#951b1f]">{t.search}</button>
         </form>
+        <SiteControls />
+        <CartLink />
       </div>
     </header>
   );

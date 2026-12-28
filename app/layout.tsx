@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { LanguageProvider } from "../components/Language";
+import { getDict, getLang, getTheme } from "../lib/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,13 +19,18 @@ export const metadata: Metadata = {
   description: "PoloForge.com: quality polos and apparel.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const [lang, t, theme] = await Promise.all([getLang(), getDict(), getTheme()]);
   return (
     <html suppressHydrationWarning
-      lang="en"
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      data-theme={theme}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <LanguageProvider lang={lang} t={t}>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

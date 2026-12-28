@@ -1,19 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
+import SiteControls from "../components/SiteControls";
+import { getDict } from "../lib/i18n/server";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getDict();
   return (
-    <main className="min-h-screen bg-gray-900 text-gray-100 flex flex-col items-center justify-center p-6">
-      <div className="max-w-md w-full bg-gray-800 border border-gray-700 rounded-2xl p-8 shadow-xl text-center space-y-6">
+    <main className="min-h-screen bg-page text-strong flex flex-col items-center justify-center px-6 pb-6 pt-20 relative">
+      <div className="absolute end-4 top-4"><SiteControls /></div>
+      <div className="max-w-md w-full bg-panel border border-line rounded-2xl p-8 shadow-xl text-center space-y-6">
         
         {/* Status Tag */}
-        <span className="inline-block text-xs font-semibold tracking-widest uppercase px-3 py-1 bg-gray-700 text-gray-300 rounded-full">
-          Under Development
+        <span className="inline-block text-xs font-semibold tracking-widest uppercase px-3 py-1 bg-line text-body rounded-full">
+          {t.underDevelopment}
         </span>
 
         {/* Logo */}
         <div className="flex justify-center my-4">
-          <div className="w-32 h-32 relative flex items-center justify-center bg-gray-900 rounded-xl border border-gray-700">
+          <div className="w-32 h-32 relative flex items-center justify-center bg-page rounded-xl border border-line">
             <Image 
               src="https://images.poloforge.com/logo_one.png" 
               alt="PoloForge Logo" 
@@ -26,11 +30,11 @@ export default function Home() {
 
         {/* Headings */}
         <div className="space-y-2">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
-            PoloForge is Launching Soon
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-strong">
+            {t.launching}
           </h1>
-          <p className="text-sm text-gray-400 leading-relaxed">
-            We are currently building our online store to bring you quality polos and apparel. Check back soon for our official opening.
+          <p className="text-sm text-soft leading-relaxed">
+            {t.launchText}
           </p>
         </div>
 
@@ -55,14 +59,14 @@ export default function Home() {
               boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
             }}
           >
-            Notify Me When Launched
+            {t.notifyButton}
           </Link>
 
           <Link
             href="/shop"
-            className="inline-block w-full px-5 py-3.5 rounded border-2 border-gray-600 bg-gray-800 text-gray-200 font-semibold text-sm tracking-wide text-center uppercase hover:bg-gray-700 hover:border-gray-500 transition-colors"
+            className="inline-block w-full px-5 py-3.5 rounded border-2 border-edge bg-panel text-body font-semibold text-sm tracking-wide text-center uppercase hover:border-strong transition-colors"
           >
-            View current storefront with eBay payments still connected →
+            {t.viewStore} <span className="arrow">→</span>
           </Link>
         </div>
 
@@ -84,12 +88,12 @@ export default function Home() {
       height={40}
       className="object-contain opacity-70"
     />
-    <p className="text-xs text-gray-500 italic">
-      product of thompsonsoftware.tech
+    <p className="text-xs text-soft italic">
+      {t.productOf} thompsonsoftware.tech
     </p>
   </Link>
-  <p className="text-xs text-gray-600 mt-1">
-    &copy; {new Date().getFullYear()} PoloForge.com. All rights reserved.
+  <p className="text-xs text-soft mt-1">
+    &copy; {new Date().getFullYear()} PoloForge.com. {t.allRights}
   </p>
 </footer>
     </main>

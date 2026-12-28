@@ -16,3 +16,27 @@ model EmailSignup {
 
   @@unique([email, source])
 }
+
+// Messages sent from the /contact page.
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}
+
+// Orders sent from the /cart page. Nobody has paid for these yet.
+model OrderRequest {
+  id          String   @id @default(uuid())
+  orderNumber String   @unique
+  name        String
+  email       String
+  note        String
+  lines       Json
+  createdAt   DateTime @default(now())
+
+  @@index([email, createdAt])
+}

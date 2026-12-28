@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
+/* The site's colors, once for dark mode and once for light mode. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --page: #101828;
+  --bar: #030712;
+  --panel: #1e2939;
+  --well: #101828;
+  --line: #364153;
+  --edge: #4a5565;
+  --strong: #ffffff;
+  --body: #d1d5dc;
+  --soft: #99a1af;
+  --link: #8ec5ff;
+  --alert: #ffa2a2;
+  --good: #b9f8cf;
+  --good-panel: #032e15;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --page: #ffffff;
+  --bar: #f3f4f6;
+  --panel: #f3f4f6;
+  --well: #ffffff;
+  --line: #d1d5dc;
+  --edge: #99a1af;
+  --strong: #101828;
+  --body: #364153;
+  --soft: #4a5565;
+  --link: #1447e6;
+  --alert: #b80f0a;
+  --good: #0d542b;
+  --good-panel: #dcfce7;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-page: var(--page);
+  --color-bar: var(--bar);
+  --color-panel: var(--panel);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-strong: var(--strong);
+  --color-body: var(--body);
+  --color-soft: var(--soft);
+  --color-link: var(--link);
+  --color-alert: var(--alert);
+  --color-good: var(--good);
+  --color-good-panel: var(--good-panel);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--page);
+  color: var(--body);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.when-dark { display: inline-flex; }
+.when-light { display: none; }
+[data-theme="light"] .when-dark { display: none; }
+[data-theme="light"] .when-light { display: inline-flex; }
+
+/* Arrows point the other way in languages read from right to left. */
+.arrow { display: inline-block; }
+[dir="rtl"] .arrow { transform: scaleX(-1); }
