@@ -1,25 +1,26 @@
 'use client';
 
-import { useState } from 'react';
 import { fill } from '../lib/i18n/settings';
 import { useLanguage } from './Language';
+import { usePicture } from './PictureChoice';
 
 // Big picture with a column of small pictures beside it (a row under it on narrow screens).
 export default function ItemGallery({ images, title }: { images: string[]; title: string }) {
   const { t } = useLanguage();
-  const [current, setCurrent] = useState(0);
+  const { current, setCurrent } = usePicture();
   if (images.length === 0) return null;
-  const go = (d: number) => setCurrent((c) => (c + d + images.length) % images.length);
+  const go = (d: number) => setCurrent((current + d + images.length) % images.length);
 
   return (
     <div dir="ltr" className="flex flex-col-reverse md:flex-row gap-3">
       {images.length > 1 && (
-        <div className="flex md:flex-col gap-2 md:max-h-[520px] overflow-auto md:w-20 shrink-0">
+        <div className="flex md:flex-col gap-2 md:max-h-[520px] overflow-x-auto md:overflow-x-hidden md:overflow-y-auto md:w-26 shrink-0">
           {images.map((src, i) => (
             <button
               key={src + i}
               type="button"
               onClick={() => setCurrent(i)}
+              aria-pressed={i === current}
               aria-label={fill(t.showPicture, { n: i + 1, total: images.length })}
               className={`w-16 h-16 md:w-20 md:h-20 shrink-0 rounded border-2 bg-white overflow-hidden ${i === current ? 'border-[#c73a3f]' : 'border-line'}`}
             >

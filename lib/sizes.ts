@@ -24,12 +24,32 @@ export function sizesFromTitle(title: string): string[] {
   return sizes;
 }
 
-const COMES_IN_SIZES = /choose size|shirt|polo\b/i;
-const ONE_SIZE = /\b(mug|beanie|ball cap|snapback|snap back|adjustable|osfa|one size|flexfit|hat|cap)\b/i;
+const SHIRT = /shirt|tee\b|hood|jacket|polo\b|tank/i;
+const HAT_OR_MUG = /\b(mug|beanie|ball cap|snapback|snap back|adjustable|osfa|one size|flexfit|hat|cap)\b/i;
 
-// sizes: the choices to show. ask: it comes in sizes, but the title doesn't list them.
-export function sizeChoice(title: string): { sizes: string[]; ask: boolean } {
-  const sizes = sizesFromTitle(title);
-  if (sizes.length > 0) return { sizes, ask: false };
-  return { sizes, ask: COMES_IN_SIZES.test(title) || !ONE_SIZE.test(title) };
+export interface SizeChoice {
+  sizes: string[];
+  // false: the listing doesn't name its sizes, so these are the usual ones for
+  // this kind of item and the seller has to confirm.
+  sure: boolean;
 }
+
+// sizeText is the "Size" line of the eBay listing, such as "Adjustable" or "Choice".
+export function sizeChoice(title: string, sizeText = ''): SizeChoice {
+  if (/last of stock/i.test(title) && /^(\d?X*[SML]|\dXL)$/i.test(sizeText)) return { sizes: [sizeText.toUpperCase()], sure: true };
+
+  if (/\bXS, S\/M, L\/XL\b/i.test(title)) return { sizes: ['XS', 'S/M', 'L/XL'], sure: true };
+  const listed = sizesFromTitle(title);
+  // A title with only tall sizes has a typo in its regular ones, so let the shopper name another.
+  if (listed.length > 0) return { sizes: listed, sure: listed[0] !== 'LT' };
+
+  const hat = HAT_OR_MUG.test(title) && !SHIRT.test(title);
+  if (hat) {
+    if (!/choose size/i.test(title) && !/^choice$/i.test(sizeText)) return { sizes: [], sure: true };
+    return { sizes: /flexfit/i.test(title) ? ['S/M', 'L/XL'] : ['S/M', 'M/L', 'L/XL'], sure: false };
+  }
+  return { sizes: /women|ladies/i.test(title) ? ['XS', 'S', 'M', 'L', 'XL', '2XL'] : ['S', 'M', 'L', 'XL', '2XL', '3XL'], sure: false };
+}
+
+// The last choice in the list when we can't be sure of the sizes.
+export const OTHER_SIZE = 'Other';

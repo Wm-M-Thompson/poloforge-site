@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import AddToCart from '../../../../components/AddToCart';
 import ItemGallery from '../../../../components/ItemGallery';
+import { PictureProvider } from '../../../../components/PictureChoice';
 import { sizeChoice } from '../../../../lib/sizes';
 import Price from '../../../../components/Price';
 import { ebayPhrase, shippingPhrase, stockPhrase } from '../../../../lib/i18n/ebay';
@@ -69,6 +70,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
           )}
         </p>
 
+        <PictureProvider>
         <div className="mt-5 grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-8">
           <ItemGallery images={images} title={item.Title} />
 
@@ -87,8 +89,9 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             </div>
 
             <AddToCart
-              item={{ id: item.ListingId, title: item.Title, image: item.ThumbnailUrl, priceText: item.PriceText }}
-              {...sizeChoice(item.Title)}
+              item={{ id: item.ListingId, title: item.Title, priceText: item.PriceText }}
+              images={images}
+              choice={sizeChoice(item.Title, details?.specifics?.Size)}
             />
 
             <div className="mt-6 rounded-xl border border-line bg-panel divide-y divide-line text-sm">
@@ -107,6 +110,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             </div>
           </div>
         </div>
+        </PictureProvider>
 
         {specifics.length > 0 && (
           <section className="mt-10">

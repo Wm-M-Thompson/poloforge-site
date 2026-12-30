@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
 import { MAX_QTY, clearCart, setQty, useCart } from '../lib/cart';
-import { errorText } from '../lib/i18n/settings';
+import { errorText, fill } from '../lib/i18n/settings';
+import { OTHER_SIZE } from '../lib/sizes';
 import { useLanguage } from './Language';
 import Price from './Price';
 import { highPrice, lowPrice, money } from '../lib/shop-query';
@@ -31,7 +32,7 @@ export default function Cart() {
       const res = await fetch('/api/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, lines: lines.map(({ id, size, qty }) => ({ id, size, qty })) }),
+        body: JSON.stringify({ ...values, lines: lines.map(({ id, size, picture, qty }) => ({ id, size, picture, qty })) }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -70,14 +71,15 @@ export default function Cart() {
     <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
       <ul className="divide-y divide-line">
         {lines.map((line) => (
-          <li key={`${line.id} ${line.size}`} className="flex gap-4 py-5 first:pt-0">
+          <li key={`${line.id} ${line.size} ${line.picture}`} className="flex gap-4 py-5 first:pt-0">
             <Link href={`/shop/item/${line.id}`} className="h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-white p-1">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={line.image} alt="" className="h-full w-full object-contain" />
             </Link>
             <div className="min-w-0 flex-1">
               <Link href={`/shop/item/${line.id}`} className="font-semibold leading-snug text-strong hover:underline" dir="auto">{line.title}</Link>
-              {line.size && <p className="mt-1">{t.size}: {line.size}</p>}
+              {line.size && <p className="mt-1">{t.size}: {line.size === OTHER_SIZE ? t.otherSize : line.size}</p>}
+              {line.picture && <p className="mt-1">{t.color}: {fill(t.asPicture, { n: line.picture })}</p>}
               <p className="mt-1 font-bold text-strong"><Price text={line.priceText} t={t} /></p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <button type="button" className={step} aria-label={t.oneLess} onClick={() => setQty(line, line.qty - 1)}>&minus;</button>

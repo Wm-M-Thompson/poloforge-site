@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { NextResponse, after } from 'next/server';
 import { alertOwner } from '../../../lib/alert';
-import { getItemById } from '../../../lib/data';
+import { getItemById, getItemDetails } from '../../../lib/data';
 import { getDb } from '../../../lib/db';
 import { cleanEmail } from '../../../lib/email';
 import { sizeChoice } from '../../../lib/sizes';
@@ -24,18 +24,29 @@ function newOrderNumber(): string {
   return `PF-${Array.from({ length: 7 }, () => letters[randomInt(letters.length)]).join('')}`;
 }
 
+type OrderLine = { listingId: string; title: string; size: string; qty: number; price: string; picture?: number; pictureUrl?: string };
+
 // Titles and prices come from our own list, never from the browser.
 function readLines(value: unknown) {
   if (!Array.isArray(value) || value.length < 1 || value.length > MAX_LINES) return null;
-  const lines = [];
+  const lines: OrderLine[] = [];
   for (const raw of value) {
     const item = getItemById(text(raw?.id, 30));
     const qty = raw?.qty;
     if (!item || !Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return null;
     const size = text(raw.size, 20);
-    const choice = sizeChoice(item.Title);
-    if (choice.sizes.length > 0 ? !choice.sizes.includes(size) : choice.ask && !size) return null;
-    lines.push({ listingId: item.ListingId, title: item.Title, size, qty, price: item.PriceText });
+    const details = getItemDetails(item.ListingId);
+    const choice = sizeChoice(item.Title, details?.specifics?.Size);
+    if (choice.sizes.length > 0 && (choice.sure ? !choice.sizes.includes(size) : !size)) return null;
+    const line = { listingId: item.ListingId, title: item.Title, size, qty, price: item.PriceText };
+    // The color is the one in this picture of the listing.
+    if (raw.picture === undefined) {
+      lines.push(line);
+      continue;
+    }
+    const pictureUrl = Number.isInteger(raw.picture) ? details?.imageUrls?.[raw.picture - 1] : undefined;
+    if (!pictureUrl) return null;
+    lines.push({ ...line, picture: raw.picture as number, pictureUrl });
   }
   return lines;
 }
@@ -74,7 +85,7 @@ export async function POST(request: Request) {
       [
         `Order ${orderNumber}`,
         '',
-        ...lines.flatMap((l) => [`${l.qty} x ${l.title}`, `   ${l.size ? `Size ${l.size}, ` : ''}${l.price} each`, `   https://poloforge.com/shop/item/${l.listingId}`]),
+        ...lines.flatMap((l) => [`${l.qty} x ${l.title}`, `   ${l.size ? `Size ${l.size}, ` : ''}${l.price} each`, ...(l.pictureUrl ? [`   Color: as in picture ${l.picture}: ${l.pictureUrl}`] : []), `   https://poloforge.com/shop/item/${l.listingId}`]),
         '',
         `Name: ${name}`,
         `Email: ${email}`,

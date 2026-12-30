@@ -8,8 +8,12 @@ export interface CartLine {
   image: string;
   priceText: string;
   size: string;
+  // Which picture of the item shows the color the shopper wants (1 is the first).
+  picture?: number;
   qty: number;
 }
+
+type LineKey = Pick<CartLine, 'id' | 'size' | 'picture'>;
 
 export const MAX_QTY = 10;
 export const MAX_LINES = 40;
@@ -62,7 +66,7 @@ export function useCart(): CartLine[] {
   return useSyncExternalStore(subscribe, current, () => EMPTY);
 }
 
-const same = (a: CartLine, b: { id: string; size: string }) => a.id === b.id && a.size === b.size;
+const same = (a: CartLine, b: LineKey) => a.id === b.id && a.size === b.size && a.picture === b.picture;
 
 export function addToCart(line: Omit<CartLine, 'qty'>): boolean {
   const cart = current();
@@ -75,7 +79,7 @@ export function addToCart(line: Omit<CartLine, 'qty'>): boolean {
   return true;
 }
 
-export function setQty(line: { id: string; size: string }, qty: number) {
+export function setQty(line: LineKey, qty: number) {
   save(qty < 1 ? current().filter((l) => !same(l, line)) : current().map((l) => (same(l, line) ? { ...l, qty: Math.min(MAX_QTY, qty) } : l)));
 }
 
