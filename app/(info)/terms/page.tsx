@@ -15,7 +15,7 @@ export default async function TermsPage() {
       <p>These terms apply when you use PoloForge.com, a product of Thompson Software.</p>
 
       <h2>Order requests</h2>
-      <p>We aren&rsquo;t taking payments on this site yet. An order request tells us what you&rsquo;d like to buy. It isn&rsquo;t a sale until we&rsquo;ve confirmed the price with you and you&rsquo;ve paid.</p>
+      <p>An order request tells us what you&rsquo;d like to buy. It isn&rsquo;t a sale until we&rsquo;ve confirmed the price with you and you&rsquo;ve paid the invoice.</p>
 
       <h2>Buying on eBay</h2>
       <p>Item pages link to the matching eBay listing. If you buy there, your purchase is with the eBay seller, under that listing&rsquo;s terms and eBay&rsquo;s own rules.</p>

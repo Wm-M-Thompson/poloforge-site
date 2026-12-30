@@ -1,7 +1,7 @@
 import type { Dict } from './en';
 
 const it: Dict = {
-  banner: "PoloForge non accetta ancora pagamenti. Puoi aggiungere articoli al carrello e inviarci una richiesta d’ordine.",
+  banner: "Inviaci il tuo ordine e ti manderemo via email una fattura da pagare online. Prima non ti verrà addebitato nulla.",
   language: "Lingua",
   useLight: "Passa alla modalità chiara",
   useDark: "Passa alla modalità scura",
@@ -112,7 +112,7 @@ const it: Dict = {
   signedUp: "Grazie, sei nella lista. Ti scriveremo.",
   updated: "Ultimo aggiornamento: 28 dicembre 2026",
   englishOnly: "Questa pagina è disponibile solo in inglese.",
-  ship1: "Gli ordini vengono spediti dopo il pagamento. Su questo sito non accettiamo ancora pagamenti.",
+  ship1: "Gli ordini vengono spediti dopo il pagamento della fattura che ti inviamo via email.",
   shipCostTitle: "Quanto costa",
   shipCost: "La spedizione si paga per articolo e nella maggior parte dei casi costa $8.99. Alcuni articoli costano un po’ di più o di meno, e pochi hanno la spedizione gratuita. La pagina di ogni articolo ne indica il costo.",
   shipHowTitle: "Come viene spedito",
@@ -132,6 +132,8 @@ const it: Dict = {
   retHow: "Contattaci prima di rispedire qualsiasi cosa. Indica il numero d’ordine e il problema, e ti diremo come procedere.",
   retEbayTitle: "L’hai comprato su eBay?",
   retEbay: "Gli ordini effettuati su eBay si restituiscono tramite eBay, alle condizioni indicate nell’inserzione.",
+  address: "Indirizzo di spedizione (Stati Uniti)",
+  errorAddress: "Inserisci l’indirizzo di spedizione.",
   categories: {
     men: "Uomo",
     women: "Donna",

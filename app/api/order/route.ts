@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { alertOwner } from '../../../lib/alert';
 import { getItemById } from '../../../lib/data';
 import { getDb } from '../../../lib/db';
 import { cleanEmail } from '../../../lib/email';
@@ -47,10 +48,12 @@ export async function POST(request: Request) {
 
   const name = text(body?.name, 100);
   const email = cleanEmail(body?.email);
+  const address = text(body?.address, 500);
   const note = text(body?.note, 2000);
   const lines = readLines(body?.lines);
   if (!name) return refuse('name', 400);
   if (!email) return refuse('email', 400);
+  if (!address) return refuse('address', 400);
   if (!lines) return refuse('cart', 400);
 
   const orderNumber = newOrderNumber();
@@ -59,11 +62,29 @@ export async function POST(request: Request) {
     const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const recent = await db.orderRequest.count({ where: { email, createdAt: { gte: hourAgo } } });
     if (recent >= MAX_PER_HOUR) return refuse('busy', 429);
-    await db.orderRequest.create({ data: { orderNumber, name, email, note, lines } });
+    await db.orderRequest.create({ data: { orderNumber, name, email, address, note, lines } });
   } catch (error) {
     console.error('Order was not saved:', error);
     return refuse('server', 500);
   }
 
+  after(() =>
+    alertOwner(
+      `New order ${orderNumber} from ${name}`,
+      [
+        `Order ${orderNumber}`,
+        '',
+        ...lines.flatMap((l) => [`${l.qty} x ${l.title}`, `   ${l.size ? `Size ${l.size}, ` : ''}${l.price} each`, `   https://poloforge.com/shop/item/${l.listingId}`]),
+        '',
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Ship to:\n${address}`,
+        `Note: ${note || 'none'}`,
+        '',
+        'Nothing has been paid yet. Check the exact price and stock, then send the buyer an invoice from Stripe.',
+      ].join('\n'),
+      email,
+    ),
+  );
   return NextResponse.json({ orderNumber });
 }

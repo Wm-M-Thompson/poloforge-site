@@ -97,6 +97,7 @@ export default function Cart() {
         <div className="mt-6 flex flex-col gap-4">
           <label className="text-sm font-semibold text-strong">{t.yourName}<input name="name" autoComplete="name" maxLength={100} className={field} /></label>
           <label className="text-sm font-semibold text-strong">{t.yourEmail}<input name="email" type="email" autoComplete="email" maxLength={254} className={field} /></label>
+          <label className="text-sm font-semibold text-strong">{t.address}<textarea name="address" autoComplete="street-address" rows={3} maxLength={500} className={field} /></label>
           <label className="text-sm font-semibold text-strong">{t.note}<textarea name="note" rows={3} maxLength={2000} className={field} /></label>
           <div aria-hidden="true" className="hidden"><input name="website" tabIndex={-1} autoComplete="off" /></div>
           {error && <p role="alert" className="font-semibold text-alert">{error}</p>}

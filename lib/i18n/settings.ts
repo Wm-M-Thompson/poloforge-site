@@ -35,6 +35,7 @@ export function errorText(code: unknown, t: Dict): string {
   const texts: Record<string, string> = {
     name: t.errorName,
     email: t.errorEmail,
+    address: t.errorAddress,
     message: t.errorMessage,
     cart: t.errorCart,
     busy: t.errorBusy,

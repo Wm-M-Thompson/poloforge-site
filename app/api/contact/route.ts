@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { alertOwner } from '../../../lib/alert';
 import { getDb } from '../../../lib/db';
 import { cleanEmail } from '../../../lib/email';
 
@@ -36,5 +37,6 @@ export async function POST(request: Request) {
     return refuse('server', 500);
   }
 
+  after(() => alertOwner(`New message from ${name}`, `${message}\n\nFrom: ${name}\nEmail: ${email}`, email));
   return NextResponse.json({ success: true });
 }

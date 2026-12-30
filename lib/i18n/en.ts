@@ -1,6 +1,6 @@
 // The words of the site in English. Every other language file has the same keys.
 const en = {
-  banner: "PoloForge is not taking payments yet. You can add items to your cart and send us an order request.",
+  banner: "Send us your order and we’ll email you an invoice to pay online. You won’t be charged before that.",
   language: "Language",
   useLight: "Switch to light mode",
   useDark: "Switch to dark mode",
@@ -111,7 +111,7 @@ const en = {
   signedUp: "Thanks, you’re on the list. We’ll be in touch.",
   updated: "Last updated December 28, 2026",
   englishOnly: "",
-  ship1: "Orders ship after you’ve paid. We aren’t taking payments on this site yet.",
+  ship1: "Orders ship after you’ve paid the invoice we email you.",
   shipCostTitle: "What it costs",
   shipCost: "Shipping is priced per item, and most items cost $8.99 to ship. Some cost a little more or less, and a few ship free. Each item’s page shows its own shipping cost.",
   shipHowTitle: "How it ships",
@@ -131,6 +131,8 @@ const en = {
   retHow: "Please contact us before you send anything back. Include your order number and what’s wrong, and we’ll tell you what to do next.",
   retEbayTitle: "Did you buy it on eBay?",
   retEbay: "Orders placed on eBay are returned through eBay, under the terms shown on that listing.",
+  address: "Shipping address (United States)",
+  errorAddress: "Please enter your shipping address.",
   categories: {
     men: "Men",
     women: "Women",
